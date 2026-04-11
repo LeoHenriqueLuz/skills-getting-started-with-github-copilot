@@ -19,14 +19,30 @@ document.addEventListener("DOMContentLoaded", () => {
         activityCard.className = "activity-card";
 
         const spotsLeft = details.max_participants - details.participants.length;
+      const participants = details.participants || [];
+      const participantsHtml = participants.length
+        ? `
+          <div class="participants">
+            <p><strong>Participants:</strong></p>
+            <ul>
+              ${participants.map((participant) => `<li>${participant}</li>`).join("")}
+            </ul>
+          </div>
+        `
+        : `
+          <div class="participants empty">
+            <p><strong>Participants:</strong></p>
+            <p class="no-participants">No participants have signed up yet.</p>
+          </div>
+        `;
 
-        activityCard.innerHTML = `
+      activityCard.innerHTML = `
           <h4>${name}</h4>
           <p>${details.description}</p>
           <p><strong>Schedule:</strong> ${details.schedule}</p>
           <p><strong>Availability:</strong> ${spotsLeft} spots left</p>
+          ${participantsHtml}
         `;
-
         activitiesList.appendChild(activityCard);
 
         // Add option to select dropdown
@@ -50,7 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const response = await fetch(
-        `/activities/${encodeURIComponent(activity)}/signup?email=${encodeURIComponent(email)}`,
+        `/activities/${encodeURIComponent(activity)}/signups?email=${encodeURIComponent(email)}`,
         {
           method: "POST",
         }
